@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поиск фильмов</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+
+        <a href="{{ url_for('profile') }}" class="btn btn-outline-secondary mb-3">← Назад в профиль</a>
+
+        <!-- Форма поиска -->
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <form method="POST" class="row g-3">
+                    <div class="col-md-8">
+                        <input type="text" name="query" class="form-control"
+                               placeholder="Например: horror, Johnny Depp, sci-fi..."
+                               value="{{ query }}" required>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="type" class="form-select">
+                            <option value="movie">Фильмы</option>
+                            <option value="series">Сериалы</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100"> Найти</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Результаты поиска -->
+        {% if results %}
+            <h5>Найдено: {{ results|length }}</h5>
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                {% for item in results %}
+                    <div class="col">
+                        <div class="card h-100 shadow-sm">
+                            {% if item.Poster and item.Poster != 'N/A' %}
+                                <img src="{{ item.Poster }}" class="card-img-top" alt="{{ item.Title }}">
+                            {% else %}
+                                <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 400px;">
+                                    Нет постера
+                                </div>
+                            {% endif %}
+
+                            <div class="card-body">
+                                <h6 class="card-title">{{ item.Title }}</h6>
+                                <p class="card-text text-muted small">
+                                     {{ item.Year }}<br>
+                                     {{ item.Type }}
+                                </p>
+
+                                <form method="POST" action="{{ url_for('add_to_collection', movie_id=loop.index) }}">
+                                    <input type="hidden" name="Title" value="{{ item.Title }}">
+                                    <input type="hidden" name="Poster" value="{{ item.Poster }}">
+                                    <input type="hidden" name="Type" value="{{ item.Type }}">
+                                    <input type="hidden" name="Year" value="{{ item.Year }}">
+                                    <button type="submit" class="btn btn-sm btn-success w-100">+ В коллекцию</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% elif query %}
+            <div class="alert alert-info">Ничего не найдено по запросу "{{ query }}". Попробуйте другой запрос.</div>
+        {% endif %}
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

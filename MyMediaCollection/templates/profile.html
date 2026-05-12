@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Профиль {{ current_user.username }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+
+        <!-- Сообщения -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="d-flex mb-4">
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-danger"> Выйти</a>
+                <a href="{{ url_for('search') }}" class="btn btn-primary ms-2"> Найти фильмы</a>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-success ms-2">📰 Лента отзывов</a>
+        </div>
+
+        <!-- Карточка профиля -->
+        <div class="col-md-2 col-sm-6 mb-4">
+            <div class="card shadow" style="height: 250px;"> <!-- Увеличил высоту, чтобы влез аватар -->
+                <div class="card-body text-center d-flex flex-column align-items-center justify-content-center">
+
+            <!-- Круг с первой буквой -->
+                <div class="user-avatar">
+                    {{ current_user.username[0] | upper }}
+                </div>
+
+                <h4 class="mt-3">{{ current_user.username }}</h4>
+                <p class="text-muted">{{ current_user.email }}</p>
+                </div>
+            </div>
+        </div>
+
+        <style>
+            .user-avatar {
+                width: 60px;
+                height: 60px;
+                background-color: #007bff; /* Синий цвет как в Bootstrap */
+                color: white;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 24px;
+                font-weight: bold;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+                }
+        </style>
+
+        <!-- Коллекция -->
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"> Моя коллекция</h5>
+            </div>
+            <div class="card-body">
+                {% if current_user.collection %}
+                    <ul class="list-group">
+                        {% for item in current_user.collection %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+
+                                    <strong>{{ item.movie.title }}</strong>
+                                    <small class="text-muted">({{ item.movie.content_type }})</small>
+                                </div>
+                                <div>
+                                    <span class="badge bg-primary rounded-pill">{{ item.status }}</span>
+                                    <a href="{{ url_for('write_review', movie_id=item.movie.id) }}"
+                                       class="btn btn-sm btn-outline-success ms-2">✍️ Отзыв</a>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">Пока ничего нет. <a href="{{ url_for('search') }}">Найти фильмы</a></p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
